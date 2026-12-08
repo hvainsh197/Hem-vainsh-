@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brew & Bite Café</title>
+<style>
+:root{--bg:#fffaf3;--surface:#fff;--text:#2b211b;--muted:#76675d;--accent:#b84c2d;--accent2:#e9a23b;--line:#eadfd4;--danger:#c0392b;--ok:#1e8449}
+body.dark{--bg:#171513;--surface:#24201d;--text:#f8eee5;--muted:#c3b4a8;--accent:#f08a63;--accent2:#f4bd61;--line:#403832;--danger:#ff8a80;--ok:#6fdc8c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text);transition:.25s}
+header{position:sticky;top:0;background:var(--surface);z-index:10;border-bottom:1px solid var(--line)}
+.nav{max-width:1100px;margin:auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.logo{font-size:1.35rem;font-weight:800;color:var(--accent);text-decoration:none}
+.navlinks{display:flex;gap:6px}.navlinks a{color:var(--text);text-decoration:none;font-weight:600;padding:8px 14px;border-radius:20px}
+.navlinks a:hover{background:var(--line)}.navlinks a.active{background:var(--accent);color:#fff}
+.actions{display:flex;gap:8px;align-items:center}button,.btn{border:0;border-radius:24px;padding:10px 15px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;font:inherit;font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+#menuBtn{display:none}.theme{background:var(--text);color:var(--bg)}
+main{max-width:1100px;margin:auto;padding:28px 22px;min-height:70vh}
+
+/* each page opens on its own */
+.page{display:none}.page.active{display:block}
+
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding:38px 0}
+.hero h1{font-size:clamp(2.4rem,5vw,4.4rem);line-height:1.03;margin:10px 0}.hero p{color:var(--muted);font-size:1.1rem;line-height:1.6}
+.hero img{width:100%;height:330px;object-fit:cover;border-radius:24px}.eyebrow{color:var(--accent);font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.section{padding:25px 0}.section h2{font-size:2rem;margin-bottom:8px}.muted{color:var(--muted)}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+input,textarea{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;width:100%}
+.toolbar input{flex:1;min-width:220px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}.card img{width:100%;height:170px;object-fit:cover}.card div{padding:15px}.price{color:var(--accent);font-weight:800}
+.slider img{width:100%;height:300px;object-fit:cover;border-radius:20px}.sliderControls{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.gallery img{width:100%;height:145px;object-fit:cover;border-radius:14px;cursor:pointer}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.formbox{background:var(--surface);border:1px solid var(--line);padding:20px;border-radius:18px;display:grid;gap:6px;align-content:start}
+.formbox h3{margin:0 0 6px}.formbox textarea{min-height:90px}
+.field{display:grid;gap:4px;margin-bottom:6px}.field label{font-weight:700;font-size:.95rem}
+.field.bad input,.field.bad textarea{border-color:var(--danger);border-width:2px}
+.err{color:var(--danger);font-size:.88rem;font-weight:700;min-height:1.1em}
+.pwrow{position:relative}.pwrow input{padding-right:78px}
+.pwrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:6px 12px;font-size:.85rem;background:var(--line);color:var(--text)}
+.formmsg{font-weight:700;margin:6px 0 0;min-height:1.2em}.formmsg.bad{color:var(--danger)}.formmsg.good{color:var(--ok)}
+.narrow{max-width:460px;margin:0 auto}
+footer{text-align:center;padding:25px;background:var(--surface);color:var(--muted);margin-top:35px}
+#lightbox{display:none;position:fixed;inset:0;background:#000d;z-index:30;align-items:center;justify-content:center;padding:20px}#lightbox img{max-width:90vw;max-height:85vh;border-radius:16px}#lightbox button{position:absolute;top:20px;right:20px}
+@media(max-width:860px){#menuBtn{display:inline-block}.navlinks{display:none;position:absolute;top:62px;left:0;right:0;background:var(--surface);padding:16px;flex-direction:column;border-bottom:1px solid var(--line)}.navlinks.open{display:flex}.hero,.formgrid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.gallery{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.cards{grid-template-columns:1fr}.hero img{height:230px}}
+</style>
+</head>
+<body>
+<header><nav class="nav" aria-label="Main">
+<a class="logo" href="#home">☕ Brew & Bite</a>
+<div class="navlinks" id="navLinks">
+  <a href="#home">Home</a><a href="#menu">Menu</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a><a href="#login">Login</a>
+</div>
+<div class="actions"><button class="theme" id="themeBtn" aria-label="Switch between light and dark mode">☾ Dark</button><button id="menuBtn" aria-label="Open navigation">☰</button></div>
+</nav></header>
+
+<main>
+
+<!-- HOME PAGE -->
+<section class="page" id="page-home">
+  <div class="hero"><div><div class="eyebrow">Fresh • Friendly • Feel-good</div><h1>Your happy place for great food.</h1><p>Freshly brewed coffee, delicious bites and warm moments. Drop by for breakfast, lunch or a little treat.</p><a class="btn" href="#menu" style="display:inline-block;text-decoration:none">Explore our menu</a></div>
+  <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1000" alt="Coffee and café table"></div>
+  <div class="section"><div class="eyebrow">A little look inside</div><h2>Featured moments</h2>
+  <div class="slider"><img id="slideImage" src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1000" alt="Featured café view"><div class="sliderControls"><button id="prevSlide">← Previous</button><button id="nextSlide">Next →</button></div></div></div>
+</section>
+
+<!-- MENU PAGE -->
+<section class="page" id="page-menu">
+  <div class="section"><div class="eyebrow">Made with love</div><h2>Our favourites</h2><p class="muted">Search the menu to find your next favourite.</p>
+  <div class="toolbar"><input id="searchInput" type="search" placeholder="Search coffee, burger, pasta..." aria-label="Search menu"></div>
+  <div class="cards" id="menuCards">
+  <article class="card" data-search="cappuccino coffee hot drink"><img src="https://images.unsplash.com/photo-1534778101976-628219a6c3f4?w=700" alt="Cappuccino"><div><h3>Cappuccino</h3><p class="muted">Espresso with silky steamed milk.</p><span class="price">₹140</span></div></article>
+  <article class="card" data-search="veggie burger snack"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700" alt="Veggie burger"><div><h3>Veggie Burger</h3><p class="muted">Crispy patty, fresh greens and sauce.</p><span class="price">₹180</span></div></article>
+  <article class="card" data-search="white sauce pasta italian"><img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=700" alt="Pasta"><div><h3>White Sauce Pasta</h3><p class="muted">Creamy, comforting and full of flavour.</p><span class="price">₹220</span></div></article>
+  <article class="card" data-search="cold coffee iced drink"><img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=700" alt="Cold coffee"><div><h3>Cold Coffee</h3><p class="muted">Chilled coffee topped with foam.</p><span class="price">₹160</span></div></article>
+  <article class="card" data-search="margherita pizza cheese"><img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=700" alt="Pizza"><div><h3>Margherita Pizza</h3><p class="muted">Classic cheese, tomato and basil.</p><span class="price">₹250</span></div></article>
+  <article class="card" data-search="chocolate brownie dessert"><img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=700" alt="Brownie"><div><h3>Chocolate Brownie</h3><p class="muted">Rich chocolate with a soft centre.</p><span class="price">₹120</span></div></article>
+  </div><p id="noResults" class="muted" hidden>No menu items found. Try another search.</p></div>
+</section>
+
+<!-- GALLERY PAGE -->
+<section class="page" id="page-gallery">
+  <div class="section"><div class="eyebrow">The café vibe</div><h2>Gallery</h2><p class="muted">Click any photo to preview it larger.</p><div class="gallery">
+  <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=700" alt="Café interior"><img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=700" alt="Coffee shop"><img src="https://images.unsplash.com/photo-1559305616-3f99cd43e353?w=700" alt="Coffee art"><img src="https://images.unsplash.com/photo-1493857671505-72967e2e2760?w=700" alt="Café table"></div></div>
+</section>
+
+<!-- CONTACT PAGE -->
+<section class="page" id="page-contact">
+  <div class="section"><div class="eyebrow">Say hello</div><h2>Contact us</h2>
+  <form class="formbox narrow" id="contactForm" novalidate>
+    <div class="field"><label for="c-name">Your name</label><input id="c-name" name="name" placeholder="Your name" data-rule="required"><span class="err"></span></div>
+    <div class="field"><label for="c-email">Email address</label><input id="c-email" name="email" type="email" placeholder="you@example.com" data-rule="email"><span class="err"></span></div>
+    <div class="field"><label for="c-mobile">Mobile number</label><input id="c-mobile" name="mobile" inputmode="numeric" placeholder="10-digit mobile number" data-rule="mobile"><span class="err"></span></div>
+    <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" name="message" placeholder="Your message" data-rule="required"></textarea><span class="err"></span></div>
+    <button type="submit">Send message</button><p class="formmsg" aria-live="polite"></p>
+  </form></div>
+</section>
+
+<!-- LOGIN PAGE -->
+<section class="page" id="page-login">
+  <div class="section"><div class="eyebrow">Welcome back</div><h2>Login & registration</h2><div class="formgrid">
+  <form class="formbox" id="loginForm" novalidate>
+    <h3>Login</h3>
+    <div class="field"><label for="l-email">Email address</label><input id="l-email" name="email" type="email" placeholder="you@example.com" data-rule="email" autocomplete="username"><span class="err"></span></div>
+    <div class="field"><label for="l-pass">Password</label><div class="pwrow"><input id="l-pass" name="password" type="password" placeholder="Password (8+ characters)" data-rule="password" autocomplete="current-password"><button type="button" class="showpw" aria-label="Show or hide password">Show</button></div><span class="err"></span></div>
+    <button type="submit">Login</button><p class="formmsg" aria-live="polite"></p>
+  </form>
+  <form class="formbox" id="registerForm" novalidate>
+    <h3>Join our café club</h3>
+    <div class="field"><label for="r-name">Full name</label><input id="r-name" name="fullName" placeholder="Full name" data-rule="required"><span class="err"></span></div>
+    <div class="field"><label for="r-email">Email address</label><input id="r-email" name="email" type="email" placeholder="you@example.com" data-rule="email"><span class="err"></span></div>
+    <div class="field"><label for="r-mobile">Mobile number</label><input id="r-mobile" name="mobile" inputmode="numeric" placeholder="10-digit mobile number" data-rule="mobile"><span class="err"></span></div>
+    <div class="field"><label for="r-pass">Password</label><div class="pwrow"><input id="r-pass" name="password" type="password" placeholder="Password (8+ characters)" data-rule="password" autocomplete="new-password"><button type="button" class="showpw" aria-label="Show or hide password">Show</button></div><span class="err"></span></div>
+    <button type="submit">Register</button><p class="formmsg" aria-live="polite"></p>
+  </form></div></div>
+</section>
+
+</main>
+<footer>© 2026 Brew & Bite Café • Made for good food and good times</footer>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview"><button id="closeLightbox">✕ Close</button><img id="largeImage" alt="Expanded gallery image"></div>
+
+<script>
+/* ---------- Light / Dark mode (remembers your choice) ---------- */
+const themeBtn=document.getElementById('themeBtn');
+function applyTheme(dark){document.body.classList.toggle('dark',dark);themeBtn.textContent=dark?'☀ Light':'☾ Dark';}
+let savedTheme=null;try{savedTheme=localStorage.getItem('theme');}catch(e){}
+applyTheme(savedTheme?savedTheme==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches);
+themeBtn.addEventListener('click',()=>{
+  const dark=!document.body.classList.contains('dark');applyTheme(dark);
+  try{localStorage.setItem('theme',dark?'dark':'light');}catch(e){}
+});
+
+/* ---------- Separate pages for each navigation link ---------- */
+const pages=['home','menu','gallery','contact','login'];
+const navLinks=document.getElementById('navLinks'), menuBtn=document.getElementById('menuBtn');
+function showPage(){
+  let name=location.hash.replace('#','');if(!pages.includes(name))name='home';
+  pages.forEach(p=>document.getElementById('page-'+p).classList.toggle('active',p===name));
+  navLinks.querySelectorAll('a').forEach(a=>{const on=a.getAttribute('href')==='#'+name;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  navLinks.classList.remove('open');window.scrollTo(0,0);
+  document.title=name.charAt(0).toUpperCase()+name.slice(1)+' | Brew & Bite Café';
+}
+window.addEventListener('hashchange',showPage);showPage();
+menuBtn.addEventListener('click',()=>navLinks.classList.toggle('open'));
+
+/* ---------- Image slider ---------- */
+const slides=['https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1000','https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1000','https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=1000'];
+let slideIndex=0;function showSlide(){document.getElementById('slideImage').src=slides[slideIndex];}
+document.getElementById('nextSlide').addEventListener('click',()=>{slideIndex=(slideIndex+1)%slides.length;showSlide();});
+document.getElementById('prevSlide').addEventListener('click',()=>{slideIndex=(slideIndex-1+slides.length)%slides.length;showSlide();});
+
+/* ---------- Gallery preview ---------- */
+const lightbox=document.getElementById('lightbox'), largeImage=document.getElementById('largeImage');
+document.querySelectorAll('.gallery img').forEach(img=>img.addEventListener('click',()=>{largeImage.src=img.src;largeImage.alt=img.alt;lightbox.style.display='flex';}));
+document.getElementById('closeLightbox').addEventListener('click',()=>lightbox.style.display='none');
+lightbox.addEventListener('click',e=>{if(e.target===lightbox)lightbox.style.display='none';});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lightbox.style.display='none';});
+
+/* ---------- Menu search ---------- */
+document.getElementById('searchInput').addEventListener('input',e=>{
+  const term=e.target.value.toLowerCase();let visible=0;
+  document.querySelectorAll('#menuCards .card').forEach(card=>{const match=(card.innerText+' '+card.dataset.search).toLowerCase().includes(term);card.style.display=match?'':'none';if(match)visible++;});
+  document.getElementById('noResults').hidden=visible!==0;
+});
+
+/* ---------- Show / hide password ---------- */
+document.querySelectorAll('.showpw').forEach(btn=>btn.addEventListener('click',()=>{
+  const input=btn.parentElement.querySelector('input');const show=input.type==='password';
+  input.type=show?'text':'password';btn.textContent=show?'Hide':'Show';
+}));
+
+/* ---------- Form validation: empty or wrong details show "Invalid" ---------- */
+const rules={
+  required:v=>v.trim()!==''?'':'Invalid: this field cannot be empty.',
+  email:v=>v.trim()===''?'Invalid: email is required.':(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())?'':'Invalid email address.'),
+  mobile:v=>v.trim()===''?'Invalid: mobile number is required.':(/^[6-9]\d{9}$/.test(v.trim())?'':'Invalid mobile number. Enter 10 digits starting with 6-9.'),
+  password:v=>v===''?'Invalid: password is required.':(v.length>=8?'':'Invalid password. Use at least 8 characters.')
+};
+function checkField(input){
+  const msg=rules[input.dataset.rule](input.value);const field=input.closest('.field');
+  field.classList.toggle('bad',msg!=='');field.querySelector('.err').textContent=msg;
+  input.setAttribute('aria-invalid',msg!==''?'true':'false');return msg==='';
+}
+function setupForm(id,successText){
+  const form=document.getElementById(id),out=form.querySelector('.formmsg'),inputs=[...form.querySelectorAll('[data-rule]')];
+  inputs.forEach(i=>i.addEventListener('input',()=>{if(i.closest('.field').classList.contains('bad'))checkField(i);}));
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const results=inputs.map(checkField);
+    if(results.includes(false)){out.className='formmsg bad';out.textContent='Invalid: please fill all details correctly.';inputs.find(i=>i.closest('.field').classList.contains('bad')).focus();return;}
+    out.className='formmsg good';out.textContent=successText;form.reset();
+  });
+}
+setupForm('contactForm','Thanks! Your message is ready (demo).');
+setupForm('loginForm','Login successful (demo).');
+setupForm('registerForm','Registration successful (demo).');
+</script></body></html>
